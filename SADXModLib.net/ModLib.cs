@@ -42,6 +42,7 @@ public class ModLib
     public static void OnControl()
     {
         // Executed when the game processes input
+        ScriptHost.Control();
     }
 
     [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -72,5 +73,6 @@ public class ModLib
     public static void OnExit()
     {
         // Executed when the game is about to terminate
+        ScriptHost.Exit();
     }
 }

@@ -134,7 +134,7 @@ void LoadMethod(load_assembly_and_get_function_pointer_fn load_assembly_and_get_
             nullptr,
             managed_method);
 
-    if (rc != 0 || !managed_method)
+    if (rc != 0 || !*managed_method)
     {
         char_t message[256];
         wsprintfW(message, L"Failed to get function pointer to ModLib.%s!", dotnet_type_method);
@@ -174,6 +174,8 @@ extern "C" {
         LoadMethod(load_assembly_and_get_function_pointer, assemblyPath, L"Init", (void **)&managed_init_fptr);
         LoadMethod(load_assembly_and_get_function_pointer, assemblyPath, L"OnFrame", (void **)&managed_onFrame_fptr);
         LoadMethod(load_assembly_and_get_function_pointer, assemblyPath, L"OnInitEnd", (void **)&managed_onInitEnd_fptr);
+        LoadMethod(load_assembly_and_get_function_pointer, assemblyPath, L"OnExit", (void **)&managed_onExit_fptr);
+        LoadMethod(load_assembly_and_get_function_pointer, assemblyPath, L"OnControl", (void **)&managed_onControl_fptr);
         helpers = &helperFunctions;
         LoadMethod(load_assembly_and_get_function_pointer, assemblyPath, L"LoadScript", (void **)&managed_loadScript_fptr);
         
@@ -210,6 +212,8 @@ extern "C" {
     __declspec(dllexport) void __cdecl OnControl()
     {
         // Executed when the game processes input
+        if (managed_onControl_fptr)
+            managed_onControl_fptr();
     }
 
     __declspec(dllexport) void __cdecl OnRenderDeviceReset()
@@ -235,6 +239,8 @@ extern "C" {
     __declspec(dllexport) void __cdecl OnExit()
     {
         // Executed when the game is about to terminate
+        if (managed_onExit_fptr)
+            managed_onExit_fptr();
     }
 
     __declspec(dllexport) struct ModInfo SADXModInfo = { ModLoaderVer }; // This is needed for the Mod Loader to recognize the DLL.

@@ -7,9 +7,9 @@ namespace SADXModLib.net;
 
 public class ScriptHost
 {
-    static readonly List<(string name, ScriptGlobals globals)> loaded = new();
+    private static readonly List<(string name, ScriptGlobals globals)> Loaded = new();
 
-    static readonly InteractiveAssemblyLoader assemblyLoader = MakeLoader();
+    private static readonly InteractiveAssemblyLoader AssemblyLoader = MakeLoader();
     
     static InteractiveAssemblyLoader MakeLoader()
     {
@@ -25,9 +25,9 @@ public class ScriptHost
         {
             var options = ScriptOptions.Default
                 .WithReferences(typeof(Game).Assembly, typeof(System.Net.Http.HttpClient).Assembly, typeof(System.Text.Json.JsonDocument).Assembly)
-                .WithImports("System", "System.IO", "System.Linq", "System.Collections.Generic", "SADXModLib.net");
+                .WithImports("System", "System.IO", "System.Linq", "System.Collections.Generic", "SADXModLib.net", "SADXModLib.net.Natives");
             string code = File.ReadAllText(file);
-            var script = CSharpScript.Create(code, options, typeof(ScriptGlobals), assemblyLoader);
+            var script = CSharpScript.Create(code, options, typeof(ScriptGlobals), AssemblyLoader);
             
             var problems = script.Compile();
             foreach (var p in problems)
@@ -47,8 +47,9 @@ public class ScriptHost
             }
             
             var globals = new ScriptGlobals();
+            globals.ModFolder = Path.GetDirectoryName(file) ?? name;
             script.RunAsync(globals).GetAwaiter().GetResult();
-            loaded.Add((name, globals));
+            Loaded.Add((name, globals));
             Game.PrintDebug($"[script] {name} loaded\n");
         }
         catch (Exception e)
@@ -59,10 +60,28 @@ public class ScriptHost
 
     public static void Frame()
     {
-        foreach (var (name, globals) in loaded)
+        foreach (var (name, globals) in Loaded)
         {
             try { globals.RunFrame(); }
             catch (Exception e) { Game.PrintDebug($"[script] {name} OnFrame: {e.Message}\n"); }
+        }
+    }
+    
+    public static void Exit()
+    {
+        foreach (var (name, globals) in Loaded)
+        {
+            try { globals.RunExit(); }
+            catch (Exception e) { Game.PrintDebug($"[script] {name} OnExit: {e.Message}\n"); }
+        }
+    }
+    
+    public static void Control()
+    {
+        foreach (var (name, globals) in Loaded)
+        {
+            try { globals.RunControl(); }
+            catch (Exception e) { Game.PrintDebug($"[script] {name} OnControl: {e.Message}\n"); }
         }
     }
 }
