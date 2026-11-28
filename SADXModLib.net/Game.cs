@@ -7,6 +7,9 @@ public static unsafe class Game
     // variable: Rings, Sint16 at 0x3B0F0E4 (62976228)   SADXVariables.h:2140
     public static ref short Rings => ref *(short*)0x3B0F0E4;
 
+    // variable: CurrentLevel, Sint16 at 0x3B22DCC (62008780)   SADXVariables.h:2179
+    public static short CurrentLevel => *(short*)0x3B22DCC;
+    
     // function: PrintDebug at 0x401000 (4198400)        SADXFunctions.h:29
     // C# can't call "..." functions, so always call it as PrintDebug("%s", text)
     static readonly delegate* unmanaged[Cdecl]<byte*, byte*, void> printDebug =

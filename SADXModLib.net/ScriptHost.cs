@@ -24,8 +24,8 @@ public class ScriptHost
         try
         {
             var options = ScriptOptions.Default
-                .WithReferences(typeof(Game).Assembly)
-                .WithImports("System", "System.IO", "System.Linq", "SADXModLib.net");
+                .WithReferences(typeof(Game).Assembly, typeof(System.Net.Http.HttpClient).Assembly, typeof(System.Text.Json.JsonDocument).Assembly)
+                .WithImports("System", "System.IO", "System.Linq", "System.Collections.Generic", "SADXModLib.net");
             string code = File.ReadAllText(file);
             var script = CSharpScript.Create(code, options, typeof(ScriptGlobals), assemblyLoader);
             
@@ -48,7 +48,7 @@ public class ScriptHost
             
             var globals = new ScriptGlobals();
             script.RunAsync(globals).GetAwaiter().GetResult();
-            loaded.Add((name, globals)!);
+            loaded.Add((name, globals));
             Game.PrintDebug($"[script] {name} loaded\n");
         }
         catch (Exception e)
