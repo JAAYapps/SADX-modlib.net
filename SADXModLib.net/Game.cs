@@ -17,11 +17,21 @@ public static unsafe class Game
 
     public static void PrintDebug(string text)
     {
-        nint fmt  = Marshal.StringToHGlobalAnsi("%s");
         nint line = Marshal.StringToHGlobalAnsi(text);
-        printDebug((byte*)fmt, (byte*)line);
+        printDebug(Ansi("%s"), (byte*)line);
         Marshal.FreeHGlobal(line);
-        Marshal.FreeHGlobal(fmt);
+    }
+    
+    // Store the strings and ansi C versions.
+    static readonly Dictionary<string, nint> stringLists = new();
+    public static byte *Ansi(string text)
+    {
+        if (!stringLists.TryGetValue(text, out nint ansi))
+        { 
+            ansi = Marshal.StringToHGlobalAnsi(text);
+            stringLists[text] = ansi;
+        }
+        return (byte *)ansi;
     }
     
     // function: DisplayHintText at 0x4B79C0 (4946368)   SADXFunctions.h:767
